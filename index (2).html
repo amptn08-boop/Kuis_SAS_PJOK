@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arena Juara PJOK Kelas 4</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (bulat & ramah anak) & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            /* Latar belakang langit cerah & lapangan rumput stadion */
+            background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 45%, #dcfce7 75%, #86efac 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        
+        /* Pola garis rumput stadion halus di bagian bawah */
+        .stadium-grass {
+            background-image: repeating-linear-gradient(
+                90deg,
+                rgba(22, 163, 74, 0.08) 0px,
+                rgba(22, 163, 74, 0.08) 40px,
+                rgba(34, 197, 94, 0.14) 40px,
+                rgba(34, 197, 94, 0.14) 80px
+            );
+        }
+
+        /* Efek Tombol 3D Sporty */
+        .btn-3d {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16);
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.16);
+        }
+        
+        /* Animasi Pop, Shake, dan Melayang */
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            70% { transform: scale(1.02); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-9px) rotate(4deg); }
+        }
+        .animate-pop {
+            animation: popIn 0.35s ease-out forwards;
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        .animate-float {
+            animation: float 3.2s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar untuk daftar tinjauan */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="stadium-grass text-slate-800 flex flex-col items-center justify-center p-3 sm:p-6">
+
+    <!-- Dekorasi Olahraga Melayang di Latar Belakang -->
+    <div class="fixed top-5 left-5 text-4xl sm:text-5xl opacity-50 pointer-events-none animate-float select-none">⚽</div>
+    <div class="fixed top-10 right-7 text-4xl sm:text-5xl opacity-50 pointer-events-none animate-float select-none" style="animation-delay: 0.8s;">🏀</div>
+    <div class="fixed bottom-7 left-8 text-4xl sm:text-5xl opacity-50 pointer-events-none animate-float select-none" style="animation-delay: 1.4s;">🏅</div>
+    <div class="fixed bottom-8 right-8 text-4xl sm:text-5xl opacity-50 pointer-events-none animate-float select-none" style="animation-delay: 0.4s;">🏃‍♂️</div>
+
+    <!-- Container Utama Arena Stadion -->
+    <div class="w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border-4 border-emerald-400 overflow-hidden relative z-10">
+        
+        <!-- Header Bar Atas Stadion -->
+        <header class="bg-gradient-to-r from-sky-500 via-emerald-500 to-amber-500 text-white px-5 py-3.5 flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl sm:text-3xl bg-white/25 p-1.5 rounded-xl shadow-xs">🏟️</span>
+                <div>
+                    <h1 class="font-display font-bold text-base sm:text-xl leading-tight tracking-wide drop-shadow-xs">Arena Juara PJOK</h1>
+                    <p class="text-xs text-white/95 font-bold">Kelas 4 SD • Semester 1</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Tombol Menu Awal (muncul saat kuis berlangsung) -->
+                <button id="btn-home" onclick="confirmHome()" class="hidden bg-white/25 hover:bg-white/35 text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1 cursor-pointer" title="Kembali ke Halaman Awal">
+                    <span>🏠</span> <span class="hidden sm:inline">Awal</span>
+                </button>
+                <!-- Tombol Suara Mute/Unmute -->
+                <button id="btn-sound" onclick="toggleSound()" class="bg-white/25 hover:bg-white/35 text-white p-2 rounded-xl transition cursor-pointer" title="Matikan/Nyalakan Efek Suara">
+                    <span id="sound-icon" class="text-lg">🔊</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ==========================================
+             1. HALAMAN AWAL (START SCREEN)
+             ========================================== -->
+        <section id="start-screen" class="p-6 sm:p-10 text-center animate-pop">
+            <div class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 font-extrabold text-xs sm:text-sm px-4 py-1.5 rounded-full mb-3 border-2 border-amber-300 shadow-xs">
+                <span>🏆</span> <span>Latihan SAS PJOK Kelas 4 • Siap Jadi Juara!</span>
+            </div>
+            
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-emerald-900 mb-2.5 leading-snug">
+                Arena Juara PJOK Kelas 4
+            </h2>
+            <p class="text-slate-600 font-bold text-sm sm:text-base max-w-xl mx-auto mb-5">
+                Ayo uji kemampuan olahragamu! Kuis ini berisi <span class="text-emerald-700 font-extrabold">40 soal pilihan ganda acak</span> lengkap dengan skor langsung dan pembahasan seru!
+            </p>
+
+            <!-- Badge Cakupan Materi (Hanya Informasi, Bukan Pilihan Mode) -->
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
+                <span class="bg-sky-100 text-sky-800 border border-sky-300 text-xs font-extrabold px-3 py-1 rounded-full">🏏 Permainan Bola Kecil (14)</span>
+                <span class="bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold px-3 py-1 rounded-full">⚽ Permainan Bola Besar (14)</span>
+                <span class="bg-orange-100 text-orange-800 border border-orange-300 text-xs font-extrabold px-3 py-1 rounded-full">🏃 Atletik (12)</span>
+            </div>
+
+            <!-- Input Nama Atlet / Siswa -->
+            <div class="max-w-md mx-auto mb-7 bg-sky-50/90 p-5 rounded-3xl border-2 border-sky-200">
+                <label for="student-name" class="block text-left text-sm font-extrabold text-sky-900 mb-2">
+                    🧢 Nama Atlet Cilik (Opsional):
+                </label>
+                <input type="text" id="student-name" placeholder="Ketik namamu di sini, misal: Andi..." 
+                    class="w-full px-4 py-3.5 rounded-2xl border-2 border-sky-300 focus:border-emerald-500 focus:outline-none text-base font-bold text-slate-800 bg-white placeholder:font-normal placeholder:text-slate-400">
+            </div>
+
+            <!-- Satu Tombol Utama Besar Langsung Mulai 40 Soal Acak -->
+            <div class="max-w-md mx-auto">
+                <button onclick="startQuiz()" class="btn-3d w-full bg-gradient-to-r from-amber-400 via-orange-500 to-emerald-500 hover:from-amber-500 hover:via-orange-600 hover:to-emerald-600 text-white font-display font-bold text-xl sm:text-2xl py-4 px-6 rounded-2xl flex items-center justify-center gap-3 cursor-pointer border-b-4 border-orange-700 shadow-lg">
+                    <span class="text-2xl sm:text-3xl">🚀</span>
+                    <span>Mulai Kuis Sekarang! (40 Soal Acak)</span>
+                </button>
+                <p class="text-xs text-slate-500 font-bold mt-3">
+                    🎲 Urutan ke-40 soal otomatis diacak setiap kali permainan dimulai!
+                </p>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             2. TAMPILAN KUIS (QUIZ SCREEN)
+             ========================================== -->
+        <section id="quiz-screen" class="hidden p-5 sm:p-8">
+            <!-- Bar Progres, Topik, Streak & Skor Terkini -->
+            <div class="mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="question-counter" class="bg-sky-100 text-sky-900 border border-sky-300 font-display font-bold px-3.5 py-1 rounded-full text-sm">
+                            Soal 1/40
+                        </span>
+                        <span id="topic-badge" class="bg-emerald-100 text-emerald-900 border border-emerald-300 font-extrabold px-3 py-1 rounded-full text-xs">
+                            ⚽ Permainan Bola Besar
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <!-- Penghitung Streak -->
+                        <div id="streak-badge" class="hidden items-center gap-1 bg-orange-100 border border-orange-300 px-3 py-1 rounded-full animate-pop">
+                            <span class="text-sm">🔥</span>
+                            <span id="streak-count" class="font-display font-bold text-xs sm:text-sm text-orange-700">2x Beruntun!</span>
+                        </div>
+                        <!-- Skor Terkini -->
+                        <div class="flex items-center gap-1.5 bg-amber-100 border border-amber-300 px-3.5 py-1 rounded-full">
+                            <span class="text-base">🏅</span>
+                            <span class="text-xs font-extrabold text-amber-900">Skor:</span>
+                            <span id="live-score" class="font-display font-bold text-base text-amber-700">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar Visual Stadion -->
+                <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden p-0.5 border border-slate-300">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-400 via-emerald-400 to-amber-400 rounded-full transition-all duration-300" style="width: 2.5%"></div>
+                </div>
+            </div>
+
+            <!-- Kartu Pertanyaan -->
+            <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-4 sm:p-5 mb-5">
+                <h3 id="question-text" class="font-display font-bold text-lg sm:text-2xl text-slate-900 leading-snug">
+                    <!-- Isi pertanyaan -->
+                </h3>
+            </div>
+
+            <!-- 4 Tombol Pilihan Ganda (A, B, C, D) -->
+            <div id="options-container" class="grid grid-cols-1 gap-3 mb-6">
+                <!-- Tombol opsi dirender lewat JS -->
+            </div>
+
+            <!-- Kotak Umpan Balik Langsung & Pembahasan Singkat -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 mb-5 border-2 animate-pop">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="text-3xl sm:text-4xl select-none">🎉</div>
+                    <div class="flex-1">
+                        <h4 id="feedback-title" class="font-display font-bold text-lg sm:text-xl mb-1.5">
+                            BENAR! Hebat!
+                        </h4>
+                        <div class="bg-white/90 rounded-xl p-3.5 border border-black/10">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 block mb-0.5">💡 Pembahasan Singkat:</span>
+                            <p id="feedback-explanation" class="text-slate-800 font-bold text-sm sm:text-base leading-relaxed">
+                                <!-- Pembahasan ramah anak -->
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Soal Berikutnya -->
+            <div id="next-container" class="hidden flex justify-end">
+                <button id="btn-next" onclick="nextQuestion()" class="btn-3d w-full sm:w-auto bg-gradient-to-r from-emerald-500 to-sky-600 hover:from-emerald-600 hover:to-sky-700 text-white font-display font-bold text-lg px-8 py-3.5 rounded-2xl flex items-center justify-center gap-2 cursor-pointer border-b-4 border-sky-800">
+                    <span id="btn-next-text">Soal Berikutnya</span>
+                    <span>➔</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             3. HALAMAN HASIL & TINJAUAN (RESULT SCREEN)
+             ========================================== -->
+        <section id="result-screen" class="hidden p-6 sm:p-8 text-center animate-pop">
+            <div id="result-medal-icon" class="text-5xl sm:text-6xl mb-2">
+                🥇
+            </div>
+            
+            <div id="result-badge-title" class="inline-block bg-amber-100 text-amber-800 border-2 border-amber-300 font-display font-bold text-sm sm:text-base px-4 py-1 rounded-full mb-2">
+                Juara Emas Stadion!
+            </div>
+
+            <h2 id="result-greeting" class="font-display text-2xl sm:text-3xl font-bold text-emerald-900 mb-1">
+                Luar Biasa, Atlet Cilik!
+            </h2>
+            <p id="result-motivation" class="text-slate-600 font-bold text-sm sm:text-base max-w-lg mx-auto mb-6">
+                Kamu telah menyelesaikan seluruh 40 soal di Arena Juara PJOK!
+            </p>
+
+            <!-- Kartu Papan Skor Stadion -->
+            <div class="max-w-md mx-auto bg-gradient-to-br from-sky-50 via-emerald-50 to-amber-50 border-2 border-emerald-300 rounded-3xl p-5 mb-6 shadow-inner">
+                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-1">Skor Akhir Kamu</div>
+                <div id="final-score" class="font-display text-6xl font-bold text-emerald-700 mb-4">
+                    100
+                </div>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-emerald-100 border border-emerald-300 rounded-2xl p-3">
+                        <div class="text-2xl font-display font-bold text-emerald-800" id="total-correct">0</div>
+                        <div class="text-xs font-extrabold text-emerald-900">✅ Jawaban Benar</div>
+                    </div>
+                    <div class="bg-rose-100 border border-rose-300 rounded-2xl p-3">
+                        <div class="text-2xl font-display font-bold text-rose-800" id="total-wrong">0</div>
+                        <div class="text-xs font-extrabold text-rose-900">❌ Jawaban Salah</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rincian Nilai Per Materi -->
+            <div class="max-w-xl mx-auto text-left mb-6">
+                <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 mb-2.5 flex items-center gap-2">
+                    <span>📊</span> Rincian Kemampuan per Materi:
+                </h3>
+                <div id="topic-breakdown" class="space-y-2">
+                    <!-- Diisi lewat JS -->
+                </div>
+            </div>
+
+            <!-- Fitur Tinjauan Semua Jawaban (Filter: Semua / Benar / Salah) -->
+            <div class="max-w-xl mx-auto text-left mb-7">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-800 flex items-center gap-2">
+                        <span>📋</span> Tinjauan Semua Jawaban:
+                    </h3>
+                    <div class="flex gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                        <button id="filter-all-btn" onclick="renderReviewList('all')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sky-600 text-white cursor-pointer transition">
+                            Semua (40)
+                        </button>
+                        <button id="filter-correct-btn" onclick="renderReviewList('correct')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer transition">
+                            Benar (<span id="count-correct-tab">0</span>)
+                        </button>
+                        <button id="filter-wrong-btn" onclick="renderReviewList('wrong')" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer transition">
+                            Salah (<span id="count-wrong-tab">0</span>)
+                        </button>
+                    </div>
+                </div>
+                <div id="review-list" class="space-y-3 max-h-80 overflow-y-auto pr-1">
+                    <!-- Daftar tinjauan soal diisi lewat JS -->
+                </div>
+            </div>
+
+            <!-- Tombol Main Lagi (Acak Ulang) -->
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="startQuiz()" class="btn-3d bg-gradient-to-r from-amber-400 via-orange-500 to-emerald-500 hover:from-amber-500 hover:via-orange-600 hover:to-emerald-600 text-white font-display font-bold text-base sm:text-lg px-7 py-3.5 rounded-2xl cursor-pointer border-b-4 border-orange-700 flex items-center justify-center gap-2">
+                    <span>🎲</span>
+                    <span>Main Lagi (Acak Ulang)</span>
+                </button>
+                <button onclick="goHome()" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-base sm:text-lg px-7 py-3.5 rounded-2xl cursor-pointer border-b-4 border-sky-700 flex items-center justify-center gap-2">
+                    <span>🏠</span>
+                    <span>Halaman Awal</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Modal Konfirmasi Kembali ke Halaman Awal -->
+        <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center border-4 border-amber-300 shadow-2xl animate-pop">
+                <div class="text-4xl mb-2">🏟️</div>
+                <h3 class="font-display font-bold text-xl text-slate-900 mb-2">Keluar dari Pertandingan?</h3>
+                <p class="text-slate-600 text-sm mb-5 font-bold">Progres kuis kamu saat ini akan diulang dari awal.</p>
+                <div class="flex gap-3">
+                    <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 font-extrabold text-slate-800 cursor-pointer">
+                        Lanjut Main
+                    </button>
+                    <button onclick="goHome()" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 font-extrabold text-white cursor-pointer">
+                        Ya, Keluar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. BANK SOAL LENGKAP (40 SOAL SESUAI DOKUMEN SAS PJOK KELAS 4)
+        // =========================================================================
+        const QUESTION_BANK = [
+            // --- PERMAINAN BOLA KECIL (1 - 14) ---
+            {
+                id: 1,
+                topic: "Permainan Bola Kecil",
+                question: "Dalam permainan kasti, setiap regu terdiri atas ... pemain.",
+                options: ["6", "9", "11", "12"],
+                answer: 3, // D
+                explanation: "Dalam permainan bola kasti, jumlah pemain inti dalam satu regu adalah 12 orang."
+            },
+            {
+                id: 2,
+                topic: "Permainan Bola Kecil",
+                question: "Alat yang digunakan untuk memukul bola dalam permainan kasti adalah ...",
+                options: ["raket", "kayu pemukul", "stik hoki", "tongkat estafet"],
+                answer: 1, // B
+                explanation: "Permainan kasti menggunakan kayu pemukul yang bentuknya bulat panjang untuk memukul bola."
+            },
+            {
+                id: 3,
+                topic: "Permainan Bola Kecil",
+                question: "Bola yang digunakan dalam permainan kasti biasanya terbuat dari ...",
+                options: ["besi", "karet", "kayu", "plastik keras"],
+                answer: 1, // B
+                explanation: "Bola kasti terbuat dari karet yang membal dan tidak terlalu berat sehingga aman dimainkan."
+            },
+            {
+                id: 4,
+                topic: "Permainan Bola Kecil",
+                question: "Teknik melempar bola dengan tangan diayunkan dari atas kepala disebut lemparan ...",
+                options: ["atas", "bawah", "samping", "pantul"],
+                answer: 0, // A
+                explanation: "Lemparan atas (melambung) dilakukan dengan mengayunkan tangan dari atas kepala agar bola melambung jauh."
+            },
+            {
+                id: 5,
+                topic: "Permainan Bola Kecil",
+                question: "Cara paling aman menangkap bola yang datang melambung adalah dengan ...",
+                options: [
+                    "satu jari",
+                    "kedua telapak tangan membentuk seperti mangkuk",
+                    "menjepit dengan kaki",
+                    "menahan dengan kepala"
+                ],
+                answer: 1, // B
+                explanation: "Membentuk kedua telapak tangan seperti mangkuk membuat bola masuk ke tengah tangan dengan aman dan tidak mudah lepas."
+            },
+            {
+                id: 6,
+                topic: "Permainan Bola Kecil",
+                question: "Pada lemparan bawah, tangan yang memegang bola diayunkan dari ...",
+                options: [
+                    "depan dada lurus ke depan",
+                    "belakang kepala ke depan",
+                    "belakang badan ke depan melalui bawah pinggang",
+                    "samping kepala ke bawah"
+                ],
+                answer: 2, // C
+                explanation: "Lemparan bawah dilakukan dengan mengayunkan lengan dari belakang ke depan lewat bawah pinggang."
+            },
+            {
+                id: 7,
+                topic: "Permainan Bola Kecil",
+                question: "Tujuan utama regu pemukul dalam permainan kasti adalah ...",
+                options: [
+                    "mematikan semua pemain lawan",
+                    "memukul bola, lalu berlari melewati tiang hinggap dan kembali ke ruang bebas untuk mendapat nilai",
+                    "menjaga lapangan agar bola tidak keluar",
+                    "menangkap bola sebanyak-banyaknya"
+                ],
+                answer: 1, // B
+                explanation: "Regu pemukul berusaha memukul bola dengan baik lalu berlari melewati tiang hinggap hingga selamat kembali ke ruang bebas untuk mencetak angka."
+            },
+            {
+                id: 8,
+                topic: "Permainan Bola Kecil",
+                question: "Regu penjaga dapat mematikan pelari dengan cara ...",
+                options: [
+                    "mendorong pelari keluar lapangan",
+                    "melempar bola hingga mengenai badan pelari (bukan kepala)",
+                    "menyembunyikan bola",
+                    "menghalangi jalan pelari dengan badan"
+                ],
+                answer: 1, // B
+                explanation: "Penjaga mematikan lawan dengan melempar bola ke bagian tubuh pelari (pinggang ke bawah/punggung) dan dilarang mengenai kepala."
+            },
+            {
+                id: 9,
+                topic: "Permainan Bola Kecil",
+                question: "Saat akan memukul bola kasti, pandangan mata pemukul harus ...",
+                options: [
+                    "melihat ke arah teman",
+                    "fokus pada bola yang dilambungkan pelambung",
+                    "melihat ke tanah",
+                    "melihat ke tiang hinggap"
+                ],
+                answer: 1, // B
+                explanation: "Mata harus fokus melihat arah datangnya bola dari pelambung supaya ayunan kayu tepat mengenai bola."
+            },
+            {
+                id: 10,
+                topic: "Permainan Bola Kecil",
+                question: "Sikap kaki yang benar saat bersiap memukul bola adalah ...",
+                options: [
+                    "kedua kaki rapat dan lurus",
+                    "berdiri dengan berjinjit",
+                    "satu kaki diangkat ke belakang",
+                    "kaki dibuka selebar bahu dengan badan menyamping ke arah datangnya bola"
+                ],
+                answer: 3, // D
+                explanation: "Kaki dibuka selebar bahu dan posisi badan menyamping membuat tubuh seimbang dan ayunan pukulan lebih kuat."
+            },
+            {
+                id: 11,
+                topic: "Permainan Bola Kecil",
+                question: "Andi memukul bola kasti dengan keras. Bola melambung tinggi, lalu ditangkap langsung oleh pemain penjaga sebelum menyentuh tanah. Akibatnya adalah ...",
+                options: [
+                    "Andi mendapat nilai 2",
+                    "regu Andi berganti menjadi regu penjaga",
+                    "Andi boleh memukul sekali lagi",
+                    "permainan dihentikan dan diulang"
+                ],
+                answer: 1, // B
+                explanation: "Dalam aturan kasti, jika bola pukulan ditangkap langsung oleh penjaga sebelum jatuh ke tanah, maka terjadi pergantian tempat (regu pemukul menjadi penjaga)."
+            },
+            {
+                id: 12,
+                topic: "Permainan Bola Kecil",
+                question: "Dina sering gagal menangkap bola karena bola memantul lepas dari tangannya. Saran yang paling tepat untuk Dina adalah ...",
+                options: [
+                    "membuat tangan kaku dan lurus saat bola datang",
+                    "menarik tangan ke arah badan saat bola menyentuh tangan untuk meredam laju bola",
+                    "memejamkan mata agar tidak takut",
+                    "menangkap bola dengan satu tangan saja"
+                ],
+                answer: 1, // B
+                explanation: "Menarik tangan mengikuti arah bola ke dekat badan berfungsi meredam benturan sehingga bola tidak memantul keluar."
+            },
+            {
+                id: 13,
+                topic: "Permainan Bola Kecil",
+                question: "Kamu berlatih lempar tangkap berpasangan dengan jarak 5 meter. Lemparan yang paling tepat agar mudah ditangkap temanmu adalah ...",
+                options: [
+                    "lemparan keras lurus ke arah kepala teman",
+                    "lemparan melambung sangat tinggi",
+                    "lemparan setinggi dada dengan tenaga sedang dan terarah",
+                    "lemparan keras yang memantul ke tanah"
+                ],
+                answer: 2, // C
+                explanation: "Untuk jarak dekat (5 meter), lemparan mendatar setinggi dada dengan tenaga sedang paling mudah dan aman ditangkap teman."
+            },
+            {
+                id: 14,
+                topic: "Permainan Bola Kecil",
+                question: "Perhatikan urutan gerakan memukul bola kasti berikut! (1) mengayunkan kayu pemukul ke arah bola, (2) memegang kayu pemukul dan berdiri menyamping, (3) melakukan gerakan lanjutan lalu segera berlari, (4) memusatkan pandangan pada bola yang dilambungkan. Urutan yang benar adalah ...",
+                options: [
+                    "(2) – (4) – (1) – (3)",
+                    "(4) – (2) – (3) – (1)",
+                    "(1) – (2) – (4) – (3)",
+                    "(2) – (1) – (4) – (3)"
+                ],
+                answer: 0, // A
+                explanation: "Urutan yang benar: sikap awal memegang kayu dan berdiri menyamping (2), melihat bola (4), memukul bola (1), lalu gerak lanjutan dan berlari (3)."
+            },
+
+            // --- PERMAINAN BOLA BESAR (15 - 28) ---
+            {
+                id: 15,
+                topic: "Permainan Bola Besar",
+                question: "Permainan sepak bola dimainkan oleh dua tim. Setiap tim terdiri atas ... pemain.",
+                options: ["5", "6", "11", "12"],
+                answer: 2, // C
+                explanation: "Setiap kesebelasan sepak bola terdiri atas 11 pemain di lapangan, termasuk 1 penjaga gawang."
+            },
+            {
+                id: 16,
+                topic: "Permainan Bola Besar",
+                question: "Bagian kaki yang paling tepat untuk mengoper bola jarak pendek agar akurat dalam sepak bola adalah ...",
+                options: ["tumit", "ujung jari kaki", "telapak kaki", "kaki bagian dalam"],
+                answer: 3, // D
+                explanation: "Kaki bagian dalam memiliki permukaan yang luas dan rata sehingga operan jarak pendek menjadi sangat terarah."
+            },
+            {
+                id: 17,
+                topic: "Permainan Bola Besar",
+                question: "Dalam permainan bola basket, pemain mencetak angka dengan cara memasukkan bola ke ...",
+                options: ["ring atau keranjang lawan", "gawang lawan", "kotak penalti", "garis belakang lawan"],
+                answer: 0, // A
+                explanation: "Sasaran utama dalam permainan bola basket adalah memasukkan bola ke ring (keranjang) tim lawan."
+            },
+            {
+                id: 18,
+                topic: "Permainan Bola Besar",
+                question: "Gerakan memantul-mantulkan bola ke lantai sambil berjalan atau berlari dalam permainan bola basket disebut ...",
+                options: ["passing", "shooting", "dribbling", "smash"],
+                answer: 2, // C
+                explanation: "Dribbling adalah teknik menggiring bola basket dengan cara memantulkannya ke lantai menggunakan satu tangan."
+            },
+            {
+                id: 19,
+                topic: "Permainan Bola Besar",
+                question: "Pemain sepak bola yang boleh menangkap bola dengan tangan di daerah penalti adalah ...",
+                options: ["penyerang", "penjaga gawang", "gelandang", "bek"],
+                answer: 1, // B
+                explanation: "Hanya penjaga gawang (kiper) yang diperbolehkan memegang atau menangkap bola dengan tangan di dalam kotak penaltinya sendiri."
+            },
+            {
+                id: 20,
+                topic: "Permainan Bola Besar",
+                question: "Passing bawah dalam permainan bola voli dilakukan dengan menggunakan ...",
+                options: [
+                    "kedua lengan bawah yang dirapatkan",
+                    "jari-jari tangan di atas kepala",
+                    "telapak tangan yang dipukulkan",
+                    "punggung kaki"
+                ],
+                answer: 0, // A
+                explanation: "Passing bawah dilakukan dengan merapatkan dan meluruskan kedua lengan bawah agar pantulan bola voli terkendali."
+            },
+            {
+                id: 21,
+                topic: "Permainan Bola Besar",
+                question: "Gerakan menghentikan bola yang datang agar dapat dikuasai dalam sepak bola disebut ...",
+                options: ["menggiring", "menyundul", "menendang", "menghentikan (stopping)"],
+                answer: 3, // D
+                explanation: "Stopping (mengontrol bola) adalah gerakan meredam laju bola yang datang agar bola berhenti dan mudah dikuasai."
+            },
+            {
+                id: 22,
+                topic: "Permainan Bola Besar",
+                question: "Pada teknik chest pass dalam bola basket, bola dilemparkan dari ...",
+                options: ["atas kepala", "depan dada", "samping pinggang", "bawah lutut"],
+                answer: 1, // B
+                explanation: "'Chest' artinya dada. Jadi chest pass adalah operan bola lurus yang didorong dari depan dada."
+            },
+            {
+                id: 23,
+                topic: "Permainan Bola Besar",
+                question: "Agar bola tidak mudah direbut lawan saat menggiring bola dalam sepak bola, sebaiknya bola ...",
+                options: [
+                    "ditendang jauh ke depan",
+                    "diangkat dengan ujung kaki",
+                    "selalu dekat dengan kaki",
+                    "dibiarkan menggelinding sendiri"
+                ],
+                answer: 2, // C
+                explanation: "Bola yang selalu dekat dengan jangkauan kaki membuat pemain lebih mudah mengontrol dan melindunginya dari lawan."
+            },
+            {
+                id: 24,
+                topic: "Permainan Bola Besar",
+                question: "Saat bermain sepak bola, pemain lawan terjatuh karena berbenturan denganmu. Sikap sportif yang tepat adalah ...",
+                options: [
+                    "membantunya berdiri dan meminta maaf",
+                    "meninggalkannya dan terus bermain",
+                    "menertawakannya",
+                    "memprotes wasit agar lawan diberi kartu"
+                ],
+                answer: 0, // A
+                explanation: "Sportivitas dalam olahraga berarti saling menghormati, meminta maaf, dan menolong teman maupun lawan yang terjatuh."
+            },
+            {
+                id: 25,
+                topic: "Permainan Bola Besar",
+                question: "Rudi menggiring bola basket sambil berlari, tetapi pantulan bolanya terlalu tinggi sehingga mudah direbut lawan. Saran yang paling tepat untuk Rudi adalah ...",
+                options: [
+                    "memantulkan bola setinggi kepala",
+                    "memukul bola keras dengan telapak tangan",
+                    "memantulkan bola setinggi pinggang menggunakan jari-jari tangan sambil melindungi bola dengan badan",
+                    "membawa bola sambil berlari tanpa dipantulkan"
+                ],
+                answer: 2, // C
+                explanation: "Pantulan bola setinggi pinggang dengan dorongan jari-jari tangan dan perlindungan badan menjaga bola tetap aman dari jangkauan lawan."
+            },
+            {
+                id: 26,
+                topic: "Permainan Bola Besar",
+                question: "Perhatikan urutan gerakan passing bawah bola voli berikut! (1) bola dipantulkan dengan lengan bawah, (2) kaki dibuka selebar bahu dan lutut ditekuk, (3) kedua tangan dirapatkan dan lengan diluruskan, (4) lengan diayunkan ke arah sasaran sebagai gerakan lanjutan. Urutan yang benar adalah ...",
+                options: [
+                    "(1) – (2) – (3) – (4)",
+                    "(3) – (2) – (4) – (1)",
+                    "(2) – (1) – (3) – (4)",
+                    "(2) – (3) – (1) – (4)"
+                ],
+                answer: 3, // D
+                explanation: "Urutan passing bawah: sikap kuda-kuda kaki (2), rapatkan dan luruskan lengan (3), kenakan bola di lengan bawah (1), lalu ayunkan lengan sebagai gerak lanjutan (4)."
+            },
+            {
+                id: 27,
+                topic: "Permainan Bola Besar",
+                question: "Dalam pertandingan sepak bola, kamu sedang menguasai bola tetapi dijaga ketat oleh dua pemain lawan. Temanmu berada di posisi kosong dekat gawang lawan. Keputusan yang paling tepat adalah ...",
+                options: [
+                    "menggiring bola melewati kedua lawan sendirian",
+                    "mengoper bola kepada teman yang berada di posisi kosong",
+                    "menendang bola keluar lapangan",
+                    "diam menunggu lawan pergi"
+                ],
+                answer: 1, // B
+                explanation: "Sepak bola adalah permainan kerja sama tim. Mengoper bola ke teman yang bebas membuka peluang besar mencetak gol."
+            },
+            {
+                id: 28,
+                topic: "Permainan Bola Besar",
+                question: "Setiap kali menendang ke arah gawang, bola tendangan Sari selalu melambung tinggi di atas mistar. Penyebab yang paling mungkin adalah ...",
+                options: [
+                    "badan condong ke depan saat menendang",
+                    "badan condong ke belakang dan kaki mengenai bagian bawah bola",
+                    "kaki mengenai bagian tengah bola",
+                    "kaki tumpu diletakkan di samping bola"
+                ],
+                answer: 1, // B
+                explanation: "Jika badan condong ke belakang dan perkenaan kaki di bagian bawah bola, bola akan terangkat naik terlalu tinggi."
+            },
+
+            // --- ATLETIK (29 - 40) ---
+            {
+                id: 29,
+                topic: "Atletik",
+                question: "Lari jarak pendek dengan kecepatan penuh disebut juga ...",
+                options: ["maraton", "lari estafet", "sprint", "lari lintas alam"],
+                answer: 2, // C
+                explanation: "Sprint adalah nomor lari jarak pendek (seperti 50m, 60m, atau 100m) yang dilakukan dengan kecepatan maksimal."
+            },
+            {
+                id: 30,
+                topic: "Atletik",
+                question: "Urutan aba-aba start jongkok yang benar adalah ...",
+                options: [
+                    "siap – ya – bersedia",
+                    "bersedia – siap – ya",
+                    "ya – siap – bersedia",
+                    "siap – bersedia – ya"
+                ],
+                answer: 1, // B
+                explanation: "Aba-aba resmi dalam start jongkok dimulai dari 'Bersedia', lalu 'Siap', dan diakhiri 'Ya' (atau bunyi pistol) untuk mulai berlari."
+            },
+            {
+                id: 31,
+                topic: "Atletik",
+                question: "Urutan tahapan gerakan lompat jauh yang benar adalah ...",
+                options: [
+                    "tolakan – awalan – mendarat – melayang",
+                    "melayang – awalan – tolakan – mendarat",
+                    "awalan – melayang – tolakan – mendarat",
+                    "awalan – tolakan – melayang – mendarat"
+                ],
+                answer: 3, // D
+                explanation: "Lompat jauh dimulai dengan berlari (awalan), menumpu di papan (tolakan), berada di udara (melayang), dan mendarat di bak pasir."
+            },
+            {
+                id: 32,
+                topic: "Atletik",
+                question: "Saat berlari jarak pendek, pandangan mata sebaiknya ...",
+                options: [
+                    "lurus ke depan ke arah garis finis",
+                    "menoleh ke samping melihat lawan",
+                    "menunduk melihat kaki",
+                    "melihat ke arah penonton"
+                ],
+                answer: 0, // A
+                explanation: "Pandangan lurus ke depan menjaga keseimbangan tubuh dan membantu pelari tetap fokus berlari lurus menuju garis finis."
+            },
+            {
+                id: 33,
+                topic: "Atletik",
+                question: "Saat melakukan tolakan pada lompat jauh, kaki menumpu pada ...",
+                options: [
+                    "bak pasir dengan kedua kaki",
+                    "lintasan awalan dengan kaki terlemah",
+                    "papan tolakan dengan satu kaki terkuat",
+                    "garis start dengan kedua kaki"
+                ],
+                answer: 2, // C
+                explanation: "Tolakan lompat jauh dilakukan tepat di atas papan tolakan menggunakan satu kaki terkuat agar dorongan ke depan dan atas maksimal."
+            },
+            {
+                id: 34,
+                topic: "Atletik",
+                question: "Perbedaan utama jalan cepat dengan lari adalah pada jalan cepat ...",
+                options: [
+                    "kedua kaki boleh melayang bersamaan",
+                    "lengan tidak boleh diayunkan",
+                    "badan harus membungkuk",
+                    "salah satu kaki selalu menyentuh tanah"
+                ],
+                answer: 3, // D
+                explanation: "Pada jalan cepat, telapak kaki tidak boleh terputus dari tanah (harus selalu ada satu kaki yang menapak), sedangkan pada lari ada saat melayang."
+            },
+            {
+                id: 35,
+                topic: "Atletik",
+                question: "Gerakan lengan yang benar saat berlari adalah ...",
+                options: [
+                    "diayun depan-belakang secara bergantian dengan siku ditekuk",
+                    "lurus dan diam di samping badan",
+                    "diayun ke kiri dan ke kanan menyilang badan",
+                    "diangkat lurus ke atas kepala"
+                ],
+                answer: 0, // A
+                explanation: "Siku ditekuk sekitar 90 derajat dan diayun ke depan-belakang seirama langkah kaki untuk menambah dorongan kecepatan."
+            },
+            {
+                id: 36,
+                topic: "Atletik",
+                question: "Saat lompat jauh, Budi mendarat dengan badan jatuh ke belakang sehingga tangannya menyentuh pasir di belakang tumitnya. Akibatnya adalah ...",
+                options: [
+                    "hasil lompatan menjadi lebih jauh",
+                    "hasil lompatan menjadi lebih pendek karena diukur dari bekas terdekat dengan papan tolakan",
+                    "tidak berpengaruh pada hasil lompatan",
+                    "Budi mendapat tambahan nilai"
+                ],
+                answer: 1, // B
+                explanation: "Pengukuran lompat jauh diambil dari bekas anggota tubuh yang paling dekat dengan papan tolakan. Jika tangan jatuh di belakang, jaraknya jadi lebih pendek."
+            },
+            {
+                id: 37,
+                topic: "Atletik",
+                question: "Menjelang garis finis pada lari jarak pendek, teknik yang paling tepat agar tidak kehilangan waktu adalah ...",
+                options: [
+                    "memperlambat lari beberapa meter sebelum garis finis",
+                    "melompat melewati garis finis",
+                    "menoleh ke belakang untuk melihat lawan",
+                    "tetap berlari kencang dan mencondongkan dada ke depan saat melewati garis finis"
+                ],
+                answer: 3, // D
+                explanation: "Pelari tidak boleh mengurangi kecepatan sebelum melewati garis finis dan dianjurkan mencondongkan dada ke depan agar lebih cepat menyentuh garis."
+            },
+            {
+                id: 38,
+                topic: "Atletik",
+                question: "Siti berlatih lempar bola kecil sejauh-jauhnya, tetapi lemparannya selalu rendah dan cepat jatuh ke tanah. Perbaikan yang paling tepat untuk Siti adalah ...",
+                options: [
+                    "melempar bola dengan lengan ditekuk tanpa awalan",
+                    "melepas bola lurus ke arah tanah di depannya",
+                    "melepas bola ke arah atas depan dengan sudut kira-kira 45 derajat",
+                    "melempar bola sambil melompat ke belakang"
+                ],
+                answer: 2, // C
+                explanation: "Sudut lemparan sekitar 45 derajat ke arah atas depan menghasilkan lintasan parabola yang paling jauh."
+            },
+            {
+                id: 39,
+                topic: "Atletik",
+                question: "Perhatikan gerakan start jongkok berikut! (1) pinggul diangkat sedikit lebih tinggi dari bahu, pandangan ke depan, (2) lutut kaki belakang menempel tanah, kedua tangan di belakang garis start, (3) kaki menolak kuat dan berlari secepatnya. Pasangan gerakan dan aba-aba \"bersedia – siap – ya\" yang benar adalah ...",
+                options: [
+                    "(2) – (1) – (3)",
+                    "(1) – (2) – (3)",
+                    "(3) – (1) – (2)",
+                    "(1) – (3) – (2)"
+                ],
+                answer: 0, // A
+                explanation: "'Bersedia' posisi jongkok lutut belakang menyentuh tanah (2), 'Siap' mengangkat pinggul (1), dan 'Ya' menolak berlari secepatnya (3)."
+            },
+            {
+                id: 40,
+                topic: "Atletik",
+                question: "Setelah latihan lari, Tono langsung duduk tanpa melakukan pendinginan. Tidak lama kemudian otot kakinya terasa kaku dan pegal. Kesimpulan yang paling tepat dari kejadian tersebut adalah ...",
+                options: [
+                    "pendinginan tidak diperlukan setelah berolahraga",
+                    "pendinginan penting untuk mengembalikan kondisi tubuh secara bertahap dan mengurangi kekakuan otot",
+                    "Tono sebaiknya tidak berlatih lari lagi",
+                    "otot kaku disebabkan oleh pemanasan yang terlalu lama"
+                ],
+                answer: 1, // B
+                explanation: "Pendinginan (cooling down) setelah olahraga membantu menurunkan detak jantung secara perlahan dan melemaskan otot agar tidak kaku atau cedera."
+            }
+        ];
+
+        // =========================================================================
+        // 2. STATE APLIKASI
+        // =========================================================================
+        let state = {
+            studentName: "",
+            questions: [],
+            currentIndex: 0,
+            scoreCount: 0,
+            streak: 0,
+            answered: false,
+            userAnswers: [],
+            soundEnabled: true
+        };
+
+        // =========================================================================
+        // 3. SISTEM AUDIO CERIA (WEB AUDIO API TANPA FILE EKSTERNAL)
+        // =========================================================================
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.06);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.075);
+
+                } else if (type === 'correct') {
+                    // Peluit/nada menang ceria
+                    const notes = [523.25, 659.25, 783.99];
+                    notes.forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.07);
+                        gain.gain.setValueAtTime(0.22, now + i * 0.07);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + i * 0.07);
+                        osc.stop(now + i * 0.07 + 0.36);
+                    });
+
+                } else if (type === 'wrong') {
+                    // Nada lembut peluit pelanggaran ringan
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.linearRampToValueAtTime(165, now + 0.3);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.33);
+
+                } else if (type === 'finish') {
+                    // Fanfare juara stadion
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+                        gain.gain.setValueAtTime(0.22, now + idx * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.5);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.12);
+                        osc.stop(now + idx * 0.12 + 0.52);
+                    });
+                }
+            } catch (e) {
+                // Abaikan jika audio diblokir browser
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+            if (state.soundEnabled) playSound('click');
+        }
+
+        // =========================================================================
+        // 4. LOGIKA FISHER-YATES SHUFFLE & PERMAINAN KUIS
+        // =========================================================================
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function startQuiz() {
+            playSound('click');
+            const nameInput = document.getElementById('student-name').value.trim();
+            state.studentName = nameInput || "Atlet Cilik";
+            state.currentIndex = 0;
+            state.scoreCount = 0;
+            state.streak = 0;
+            state.userAnswers = [];
+
+            // Acak seluruh 40 soal menggunakan Fisher-Yates shuffle
+            state.questions = shuffleArray(QUESTION_BANK);
+
+            // Tampilkan layar kuis
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+
+            renderQuestion();
+        }
+
+        function getTopicBadgeStyle(topic) {
+            if (topic === "Permainan Bola Kecil") {
+                return { icon: "🏏", cls: "bg-sky-100 text-sky-900 border-sky-300" };
+            } else if (topic === "Permainan Bola Besar") {
+                return { icon: "⚽", cls: "bg-emerald-100 text-emerald-900 border-emerald-300" };
+            } else {
+                return { icon: "🏃", cls: "bg-orange-100 text-orange-900 border-orange-300" };
+            }
+        }
+
+        function renderQuestion() {
+            state.answered = false;
+            const q = state.questions[state.currentIndex];
+            const total = state.questions.length;
+
+            // Update indikator nomor soal (1/40) & badge topik
+            document.getElementById('question-counter').textContent = `Soal ${state.currentIndex + 1}/${total}`;
+            
+            const topicBadge = document.getElementById('topic-badge');
+            const badgeInfo = getTopicBadgeStyle(q.topic);
+            topicBadge.textContent = `${badgeInfo.icon} ${q.topic}`;
+            topicBadge.className = `${badgeInfo.cls} border font-extrabold px-3 py-1 rounded-full text-xs`;
+
+            // Update skor terkini
+            const currentScore = Math.round((state.scoreCount / total) * 100);
+            document.getElementById('live-score').textContent = currentScore;
+
+            // Update penghitung streak
+            const streakBadge = document.getElementById('streak-badge');
+            if (state.streak >= 2) {
+                streakBadge.classList.remove('hidden');
+                streakBadge.classList.add('flex');
+                document.getElementById('streak-count').textContent = `${state.streak}x Beruntun!`;
+            } else {
+                streakBadge.classList.add('hidden');
+                streakBadge.classList.remove('flex');
+            }
+
+            // Update progress bar visual
+            const progressPercent = (state.currentIndex / total) * 100;
+            document.getElementById('progress-bar').style.width = `${Math.max(2.5, progressPercent)}%`;
+
+            // Tampilkan teks pertanyaan
+            document.getElementById('question-text').textContent = q.question;
+
+            // Render 4 tombol pilihan ganda A, B, C, D
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `opt-btn-${idx}`;
+                btn.onclick = () => selectAnswer(idx);
+                btn.className = "btn-3d w-full bg-white hover:bg-sky-50 border-2 border-slate-200 hover:border-sky-400 rounded-2xl p-3.5 sm:p-4 text-left flex items-center gap-3.5 cursor-pointer group";
+                
+                btn.innerHTML = `
+                    <span id="opt-badge-${idx}" class="w-10 h-10 rounded-xl bg-sky-100 group-hover:bg-sky-500 group-hover:text-white text-sky-900 font-display font-bold text-lg flex items-center justify-center shrink-0 transition-colors">
+                        ${letters[idx]}
+                    </span>
+                    <span class="font-bold text-base sm:text-lg text-slate-800 flex-1">${optText}</span>
+                    <span id="opt-status-${idx}" class="text-xl font-bold"></span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Sembunyikan kotak umpan balik & tombol next
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('next-container').classList.add('hidden');
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (state.answered) return;
+            state.answered = true;
+
+            const q = state.questions[state.currentIndex];
+            const isCorrect = selectedIndex === q.answer;
+            const total = state.questions.length;
+
+            if (isCorrect) {
+                state.scoreCount++;
+                state.streak++;
+                playSound('correct');
+            } else {
+                state.streak = 0;
+                playSound('wrong');
+            }
+
+            // Simpan riwayat jawaban untuk tinjauan akhir
+            state.userAnswers.push({
+                displayNumber: state.currentIndex + 1,
+                question: q,
+                selectedIndex: selectedIndex,
+                isCorrect: isCorrect
+            });
+
+            // Update skor terkini, streak, dan progress bar
+            const currentScore = Math.round((state.scoreCount / total) * 100);
+            document.getElementById('live-score').textContent = currentScore;
+
+            const streakBadge = document.getElementById('streak-badge');
+            if (state.streak >= 2) {
+                streakBadge.classList.remove('hidden');
+                streakBadge.classList.add('flex');
+                document.getElementById('streak-count').textContent = `${state.streak}x Beruntun!`;
+            } else {
+                streakBadge.classList.add('hidden');
+                streakBadge.classList.remove('flex');
+            }
+
+            const progressPercent = ((state.currentIndex + 1) / total) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            // Sorot jawaban benar (hijau) dan jawaban salah siswa jika keliru (merah)
+            for (let i = 0; i < q.options.length; i++) {
+                const btn = document.getElementById(`opt-btn-${i}`);
+                const badge = document.getElementById(`opt-badge-${i}`);
+                const status = document.getElementById(`opt-status-${i}`);
+
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-sky-50', 'hover:border-sky-400', 'cursor-pointer');
+                btn.classList.add('cursor-default');
+
+                if (i === q.answer) {
+                    btn.classList.remove('bg-white', 'border-slate-200');
+                    btn.classList.add('bg-emerald-100', 'border-emerald-500', 'ring-2', 'ring-emerald-300');
+                    badge.classList.remove('bg-sky-100', 'text-sky-900');
+                    badge.classList.add('bg-emerald-600', 'text-white');
+                    status.textContent = '✅';
+                } else if (i === selectedIndex && !isCorrect) {
+                    btn.classList.remove('bg-white', 'border-slate-200');
+                    btn.classList.add('bg-rose-100', 'border-rose-500', 'animate-shake');
+                    badge.classList.remove('bg-sky-100', 'text-sky-900');
+                    badge.classList.add('bg-rose-600', 'text-white');
+                    status.textContent = '❌';
+                } else {
+                    btn.classList.add('opacity-55');
+                }
+            }
+
+            // Tampilkan umpan balik dan pembahasan singkat ramah anak
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackExplanation = document.getElementById('feedback-explanation');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-300');
+                feedbackIcon.textContent = '🎉';
+                feedbackTitle.textContent = `BENAR! Mantap, ${state.studentName}!`;
+                feedbackTitle.className = 'font-display font-bold text-lg sm:text-xl mb-1.5 text-emerald-800';
+            } else {
+                const correctLetter = ['A', 'B', 'C', 'D'][q.answer];
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-300');
+                feedbackIcon.textContent = '💪';
+                feedbackTitle.textContent = `SALAH! Jawaban yang benar adalah ${correctLetter}.`;
+                feedbackTitle.className = 'font-display font-bold text-lg sm:text-xl mb-1.5 text-rose-800';
+            }
+
+            feedbackExplanation.textContent = q.explanation;
+
+            // Tampilkan tombol Soal Berikutnya / Lihat Hasil
+            const nextContainer = document.getElementById('next-container');
+            const btnNextText = document.getElementById('btn-next-text');
+            nextContainer.classList.remove('hidden');
+
+            if (state.currentIndex + 1 < total) {
+                btnNextText.textContent = 'Soal Berikutnya';
+            } else {
+                btnNextText.textContent = 'Lihat Hasil & Medali 🏆';
+            }
+        }
+
+        function nextQuestion() {
+            playSound('click');
+            if (state.currentIndex + 1 < state.questions.length) {
+                state.currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // =========================================================================
+        // 5. LAYAR HASIL AKHIR, MEDALI & TINJAUAN SEMUA JAWABAN
+        // =========================================================================
+        function showResults() {
+            playSound('finish');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const total = state.questions.length;
+            const correct = state.scoreCount;
+            const wrong = total - correct;
+            const finalScore = Math.round((correct / total) * 100);
+
+            document.getElementById('final-score').textContent = finalScore;
+            document.getElementById('total-correct').textContent = correct;
+            document.getElementById('total-wrong').textContent = wrong;
+
+            // Predikat & Medali Penyemangat
+            const medalIcon = document.getElementById('result-medal-icon');
+            const badgeTitle = document.getElementById('result-badge-title');
+            const greetingEl = document.getElementById('result-greeting');
+            const motivationEl = document.getElementById('result-motivation');
+
+            if (finalScore >= 90) {
+                medalIcon.textContent = "🥇🏆";
+                badgeTitle.textContent = "Predikat: Juara Emas Stadion!";
+                greetingEl.textContent = `Luar Biasa, ${state.studentName}!`;
+                motivationEl.textContent = "Hebat sekali! Kamu sangat paham seluruh materi PJOK Kelas 4. Pertahankan semangat olahragamu!";
+            } else if (finalScore >= 75) {
+                medalIcon.textContent = "🥈⭐";
+                badgeTitle.textContent = "Predikat: Bintang Olahraga!";
+                greetingEl.textContent = `Kerja Bagus, ${state.studentName}!`;
+                motivationEl.textContent = "Skormu sudah sangat bagus! Cek pembahasan soal yang salah agar nanti bisa meraih Juara Emas!";
+            } else if (finalScore >= 55) {
+                medalIcon.textContent = "🥉🏃";
+                badgeTitle.textContent = "Predikat: Atlet Hebat!";
+                greetingEl.textContent = `Terus Semangat, ${state.studentName}!`;
+                motivationEl.textContent = "Kamu sudah berjuang dengan baik! Yuk baca pembahasan di bawah supaya makin mahir bermain dan berolahraga!";
+            } else {
+                medalIcon.textContent = "🎖️💪";
+                badgeTitle.textContent = "Predikat: Pejuang Tangguh!";
+                greetingEl.textContent = `Ayo Berlatih Lagi, ${state.studentName}!`;
+                motivationEl.textContent = "Jangan menyerah ya! Baca pembahasan setiap soal di bawah lalu coba main lagi untuk mencetak rekor baru!";
+            }
+
+            // Rincian Nilai Per Materi (Bola Kecil, Bola Besar, Atletik)
+            const orderedTopics = ["Permainan Bola Kecil", "Permainan Bola Besar", "Atletik"];
+            const topicStats = {};
+            orderedTopics.forEach(t => topicStats[t] = { correct: 0, total: 0 });
+
+            state.userAnswers.forEach(item => {
+                const t = item.question.topic;
+                if (!topicStats[t]) topicStats[t] = { correct: 0, total: 0 };
+                topicStats[t].total++;
+                if (item.isCorrect) topicStats[t].correct++;
+            });
+
+            const breakdownEl = document.getElementById('topic-breakdown');
+            breakdownEl.innerHTML = '';
+            orderedTopics.forEach(topicName => {
+                const stat = topicStats[topicName];
+                if (!stat || stat.total === 0) return;
+                const pct = Math.round((stat.correct / stat.total) * 100);
+                const barColor = pct >= 75 ? 'bg-emerald-500' : (pct >= 50 ? 'bg-amber-400' : 'bg-rose-500');
+                const badgeInfo = getTopicBadgeStyle(topicName);
+
+                breakdownEl.innerHTML += `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                        <div class="flex justify-between text-xs sm:text-sm font-extrabold mb-1">
+                            <span class="text-slate-800">${badgeInfo.icon} ${topicName}</span>
+                            <span class="text-emerald-700">${stat.correct}/${stat.total} Benar (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Update hitungan tab filter tinjauan & tampilkan semua jawaban secara default
+            document.getElementById('count-correct-tab').textContent = correct;
+            document.getElementById('count-wrong-tab').textContent = wrong;
+            renderReviewList('all');
+        }
+
+        function renderReviewList(filterType) {
+            const reviewList = document.getElementById('review-list');
+            const btnAll = document.getElementById('filter-all-btn');
+            const btnCorrect = document.getElementById('filter-correct-btn');
+            const btnWrong = document.getElementById('filter-wrong-btn');
+            const letters = ['A', 'B', 'C', 'D'];
+
+            // Reset style ketiga tombol filter
+            const inactiveClass = "px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 cursor-pointer transition";
+            btnAll.className = inactiveClass;
+            btnCorrect.className = inactiveClass;
+            btnWrong.className = inactiveClass;
+
+            if (filterType === 'all') {
+                btnAll.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sky-600 text-white cursor-pointer transition";
+            } else if (filterType === 'correct') {
+                btnCorrect.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-600 text-white cursor-pointer transition";
+            } else {
+                btnWrong.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-rose-600 text-white cursor-pointer transition";
+            }
+
+            let itemsToShow = state.userAnswers;
+            if (filterType === 'correct') {
+                itemsToShow = state.userAnswers.filter(item => item.isCorrect);
+            } else if (filterType === 'wrong') {
+                itemsToShow = state.userAnswers.filter(item => !item.isCorrect);
+            }
+
+            reviewList.innerHTML = '';
+
+            if (itemsToShow.length === 0) {
+                const emptyMsg = filterType === 'wrong'
+                    ? "🎉 Luar biasa! Tidak ada jawaban yang salah. Semua jawabanmu benar!"
+                    : "Belum ada soal pada kategori ini.";
+                reviewList.innerHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center text-emerald-800 font-bold text-sm">
+                        ${emptyMsg}
+                    </div>
+                `;
+                return;
+            }
+
+            itemsToShow.forEach(item => {
+                const q = item.question;
+                const userChoiceText = `${letters[item.selectedIndex]}. ${q.options[item.selectedIndex]}`;
+                const correctChoiceText = `${letters[q.answer]}. ${q.options[q.answer]}`;
+                const cardStyle = item.isCorrect
+                    ? 'bg-emerald-50/75 border-emerald-200'
+                    : 'bg-rose-50/80 border-rose-200';
+                const badgeStyle = item.isCorrect
+                    ? 'bg-emerald-200 text-emerald-900'
+                    : 'bg-rose-200 text-rose-900';
+
+                reviewList.innerHTML += `
+                    <div class="${cardStyle} border rounded-2xl p-3.5 text-xs sm:text-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                            <span class="${badgeStyle} font-extrabold px-2.5 py-0.5 rounded-md">
+                                Soal #${item.displayNumber} • ${item.isCorrect ? '✅ Benar' : '❌ Salah'}
+                            </span>
+                            <span class="text-xs font-bold text-slate-500">${q.topic}</span>
+                        </div>
+                        <div class="font-bold text-slate-900 mb-1.5">
+                            ${q.question}
+                        </div>
+                        ${!item.isCorrect ? `<div class="text-rose-700 font-bold mb-0.5">❌ Jawabanmu: ${userChoiceText}</div>` : ''}
+                        <div class="text-emerald-700 font-extrabold mb-1.5">✅ Jawaban Benar: ${correctChoiceText}</div>
+                        <div class="bg-white p-2.5 rounded-xl text-slate-700 border border-black/5">
+                            💡 <strong>Pembahasan:</strong> ${q.explanation}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // =========================================================================
+        // 6. KONTROL MODAL & NAVIGASI AWAL
+        // =========================================================================
+        function confirmHome() {
+            playSound('click');
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            playSound('click');
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function goHome() {
+            playSound('click');
+            closeConfirmModal();
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
